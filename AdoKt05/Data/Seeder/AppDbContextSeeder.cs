@@ -28,7 +28,7 @@ public static class AppDbContextSeeder
 				.Add(new ProductEntity
 					{
 						Id = persistantGuidTestProduct,
-						Name = "NAMEIT",
+						Name = "NameIt",
 						Price = 6_666,
 						FkCategoryId = persistantGuidTestCategory,
 					}

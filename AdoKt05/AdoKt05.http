@@ -1,6 +1,0 @@
-@AdoKt05_HostAddress = http://localhost:5224
-
-GET {{AdoKt05_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

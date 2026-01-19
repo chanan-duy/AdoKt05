@@ -14,6 +14,19 @@ public abstract class Program
 
 		builder.Services.AddAuthorization();
 
+		var corsOrigins = builder.Configuration.GetSection("CorsOrigins").Get<string[]>() ??
+		                  throw new InvalidOperationException("String 'CorsOrigins' not found.");
+		builder.Services.AddCors(options =>
+		{
+			options.AddDefaultPolicy(policy =>
+			{
+				policy.WithOrigins(corsOrigins)
+					.AllowAnyHeader()
+					.AllowAnyMethod()
+					.AllowCredentials();
+			});
+		});
+
 		builder.Services.AddOpenApi();
 
 		builder.Services.AddDbContext<AppDbContext>(options =>
