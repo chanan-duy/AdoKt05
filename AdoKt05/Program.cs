@@ -1,6 +1,8 @@
 using AdoKt05.Data;
+using AdoKt05.Data.Seeder;
 using AdoKt05.Services;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 namespace AdoKt05;
 
@@ -18,49 +20,21 @@ public abstract class Program
 		{
 			options.UseSqlite(builder.Configuration.GetConnectionString("AppDbContext") ??
 			                  throw new InvalidOperationException("Connection string 'AppDbContext' not found."))
-				.UseAsyncSeeding(async (context, _, ct) =>
-				{
-					var persistantGuidTestCategory = new Guid("00000000-0000-0000-0000-000000000002");
-					var testCategory = await context.Set<CategoryEntity>()
-						.FirstOrDefaultAsync(x => x.Id == persistantGuidTestCategory, ct);
-					if (testCategory == null)
-					{
-						context.Set<CategoryEntity>()
-							.Add(new CategoryEntity
-							{
-								Id = persistantGuidTestCategory,
-								Name = "SomeCategory",
-							});
-					}
-
-					var persistantGuidTestProduct = new Guid("00000000-0000-0000-0000-000000000001");
-					var testProduct = await context.Set<ProductEntity>()
-						.FirstOrDefaultAsync(x => x.Id == persistantGuidTestProduct, ct);
-					if (testProduct == null)
-					{
-						context.Set<ProductEntity>()
-							.Add(new ProductEntity
-								{
-									Id = persistantGuidTestProduct,
-									Name = "NAMEIT",
-									Price = 6_666,
-									FkCategoryId = persistantGuidTestCategory,
-								}
-							);
-					}
-
-					await context.SaveChangesAsync(ct);
-				});
+				.UseAsyncSeeding(async (context, _, ct) => { await AppDbContextSeeder.SeedDbAsync(context, ct); });
 		});
 
 		builder.Services.AddScoped<IRepository<ProductEntity, Guid>, Repository<ProductEntity, Guid>>();
 		builder.Services.AddScoped<IRepository<CategoryEntity, Guid>, Repository<CategoryEntity, Guid>>();
+		builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+		builder.Services.AddControllers();
 
 		var app = builder.Build();
 
 		if (app.Environment.IsDevelopment())
 		{
 			app.MapOpenApi();
+			app.MapScalarApiReference(); // ".../scalar"
 
 			using var scope = app.Services.CreateScope();
 			var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
