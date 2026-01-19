@@ -1,3 +1,4 @@
+using AdoKt05.Api;
 using AdoKt05.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,8 @@ public abstract class Program
 		app.UseHttpsRedirection();
 
 		app.UseAuthorization();
+
+		app.MapGroup("api").MapApi();
 
 		await app.RunAsync();
 	}
