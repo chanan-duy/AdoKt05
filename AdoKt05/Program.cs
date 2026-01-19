@@ -1,5 +1,5 @@
-using AdoKt05.Api;
 using AdoKt05.Data;
+using AdoKt05.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AdoKt05;
@@ -53,6 +53,9 @@ public abstract class Program
 				});
 		});
 
+		builder.Services.AddScoped<IRepository<ProductEntity, Guid>, Repository<ProductEntity, Guid>>();
+		builder.Services.AddScoped<IRepository<CategoryEntity, Guid>, Repository<CategoryEntity, Guid>>();
+
 		var app = builder.Build();
 
 		if (app.Environment.IsDevelopment())
@@ -69,7 +72,7 @@ public abstract class Program
 
 		app.UseAuthorization();
 
-		app.MapGroup("api").MapApi();
+		app.MapControllers();
 
 		await app.RunAsync();
 	}
