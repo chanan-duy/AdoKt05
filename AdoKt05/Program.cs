@@ -17,7 +17,40 @@ public abstract class Program
 		builder.Services.AddDbContext<AppDbContext>(options =>
 		{
 			options.UseSqlite(builder.Configuration.GetConnectionString("AppDbContext") ??
-			                  throw new InvalidOperationException("Connection string 'AppDbContext' not found."));
+			                  throw new InvalidOperationException("Connection string 'AppDbContext' not found."))
+				.UseAsyncSeeding(async (context, _, ct) =>
+				{
+					var persistantGuidTestCategory = new Guid("00000000-0000-0000-0000-000000000002");
+					var testCategory = await context.Set<CategoryEntity>()
+						.FirstOrDefaultAsync(x => x.Id == persistantGuidTestCategory, ct);
+					if (testCategory == null)
+					{
+						context.Set<CategoryEntity>()
+							.Add(new CategoryEntity
+							{
+								Id = persistantGuidTestCategory,
+								Name = "SomeCategory",
+							});
+					}
+
+					var persistantGuidTestProduct = new Guid("00000000-0000-0000-0000-000000000001");
+					var testProduct = await context.Set<ProductEntity>()
+						.FirstOrDefaultAsync(x => x.Id == persistantGuidTestProduct, ct);
+					if (testProduct == null)
+					{
+						context.Set<ProductEntity>()
+							.Add(new ProductEntity
+								{
+									Id = persistantGuidTestProduct,
+									Name = "NAMEIT",
+									Price = 6_666,
+									FkCategoryId = persistantGuidTestCategory,
+								}
+							);
+					}
+
+					await context.SaveChangesAsync(ct);
+				});
 		});
 
 		var app = builder.Build();

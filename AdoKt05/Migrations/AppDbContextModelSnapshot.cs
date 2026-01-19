@@ -29,7 +29,7 @@ namespace AdoKt05.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("AdoKt05.Data.ProductEntity", b =>
@@ -52,7 +52,7 @@ namespace AdoKt05.Migrations
 
                     b.HasIndex("FkCategoryId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", (string)null);
                 });
 
             modelBuilder.Entity("AdoKt05.Data.ProductEntity", b =>
