@@ -1,4 +1,5 @@
 using AdoKt05.Data;
+using AdoKt05.Dto;
 using AdoKt05.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,15 +19,19 @@ public class ProductsController : ControllerBase
 	}
 
 	[HttpGet]
-	[ProducesResponseType(typeof(IEnumerable<ProductEntity>), 200)]
+	[ProducesResponseType(typeof(IEnumerable<ProductDto>), 200)]
 	public async Task<IActionResult> GetAll()
 	{
 		var products = await _repository.GetAllAsync();
-		return Ok(products);
+		var dtos = products
+			.Select(x =>
+				new ProductDto(x.Id, x.Name, x.Price, x.FkCategoryId))
+			.ToList();
+		return Ok(dtos);
 	}
 
 	[HttpGet("{id:guid}")]
-	[ProducesResponseType(typeof(ProductEntity), 200)]
+	[ProducesResponseType(typeof(ProductDto), 200)]
 	[ProducesResponseType(404)]
 	public async Task<IActionResult> GetById(Guid id)
 	{
@@ -37,13 +42,21 @@ public class ProductsController : ControllerBase
 			return NotFound();
 		}
 
-		return Ok(product);
+		var dto = new ProductDto(product.Id, product.Name, product.Price, product.FkCategoryId);
+
+		return Ok(dto);
 	}
 
 	[HttpPost]
-	public async Task<IActionResult> Create([FromBody] ProductEntity product)
+	public async Task<IActionResult> Create([FromBody] ProductDto product)
 	{
-		_repository.Create(product);
+		_repository.Create(new ProductEntity
+		{
+			Id = product.Id,
+			Name = product.Name,
+			Price = product.Price,
+			FkCategoryId = product.FkCategoryId,
+		});
 		await _unitOfWork.SaveAsync();
 
 		return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
@@ -52,14 +65,20 @@ public class ProductsController : ControllerBase
 	[HttpPut("{id:guid}")]
 	[ProducesResponseType(204)]
 	[ProducesResponseType(404)]
-	public async Task<IActionResult> Update(Guid id, [FromBody] ProductEntity product)
+	public async Task<IActionResult> Update(Guid id, [FromBody] ProductDto product)
 	{
 		if (id != product.Id)
 		{
 			return BadRequest();
 		}
 
-		_repository.Update(product);
+		_repository.Update(new ProductEntity
+		{
+			Id = product.Id,
+			Name = product.Name,
+			Price = product.Price,
+			FkCategoryId = product.FkCategoryId,
+		});
 		await _unitOfWork.SaveAsync();
 
 		return NoContent();
