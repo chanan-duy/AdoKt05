@@ -38,9 +38,6 @@ namespace AdoKt05.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("CategoryEntityId")
-                        .HasColumnType("TEXT");
-
                     b.Property<Guid>("FkCategoryId")
                         .HasColumnType("TEXT");
 
@@ -53,7 +50,7 @@ namespace AdoKt05.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryEntityId");
+                    b.HasIndex("FkCategoryId");
 
                     b.ToTable("Products");
                 });
@@ -61,12 +58,17 @@ namespace AdoKt05.Migrations
             modelBuilder.Entity("AdoKt05.Data.ProductEntity", b =>
                 {
                     b.HasOne("AdoKt05.Data.CategoryEntity", "CategoryEntity")
-                        .WithMany()
-                        .HasForeignKey("CategoryEntityId")
+                        .WithMany("ProductEntities")
+                        .HasForeignKey("FkCategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("CategoryEntity");
+                });
+
+            modelBuilder.Entity("AdoKt05.Data.CategoryEntity", b =>
+                {
+                    b.Navigation("ProductEntities");
                 });
 #pragma warning restore 612, 618
         }
