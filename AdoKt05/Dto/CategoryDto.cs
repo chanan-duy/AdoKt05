@@ -1,6 +1,6 @@
 namespace AdoKt05.Dto;
 
-public class CategoryDto(
+public record CategoryDto(
 	Guid Id,
 	string Name
 );
